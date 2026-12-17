@@ -89,7 +89,12 @@ jobs:
             --from-migrations prisma/migrations \
             --to-schema prisma/schema.prisma \
             --exit-code
+      # The backup and drill tests use a local pg_dump only when it is version 16; ubuntu-latest's is
+      # newer now, so they fall back to `docker exec` into a container. Point them at this job's
+      # postgres:16 service instead of the dev stack's `pst-pg`, which does not exist here.
       - run: pnpm test:integration
+        env:
+          PST_PG_CONTAINER: ${{ job.services.postgres.id }}
 
   # Compose is what runs on the host, so the image is built the way it will be built there and the
   # e2e suite drives the stack rather than a dev server.
@@ -223,7 +228,7 @@ jobs:
       - name: The d3-app-contract suite
         run: |
           ARGS="$RUNNER_TEMP/conformance.json"
-          docker run --rm --network host -v "$PWD:/out" ghcr.io/d3cloud-io/d3-app-conformance:contract-1 \
+          docker run --rm --user "$(id -u)" --network host -v "$PWD:/out" ghcr.io/d3cloud-io/d3-app-conformance:contract-1 \
             --base "$(jq -r .base "$ARGS")" --allow-http --product postroom \
             --email "$(jq -r .email "$ARGS")" --password "$(jq -r .password "$ARGS")" \
             --totp-secret "$(jq -r .totpSecret "$ARGS")" --main-is-last-owner \
