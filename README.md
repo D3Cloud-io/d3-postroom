@@ -1,6 +1,7 @@
 # Postroom
 
 A mail server and webmail written from scratch, as a way to understand every part of email.
+Coding agents: start with [`AGENTS.md`](AGENTS.md).
 
 SMTP in and out, submission, IMAP4rev1/rev2 (CONDSTORE/QRESYNC), CalDAV/CardDAV and Sieve are all
 hand-rolled in TypeScript on Node 22, and so is every authentication check (SPF, DKIM, DMARC, ARC).
